@@ -1,51 +1,106 @@
-
 import streamlit as st
+from penyimpanan import baca_data, simpan_data
+import streamlit as st
+
 
 def tampilkan_jadwal_obat():
 
     st.title("TEMANI - Medicine Reminder")
     st.header("Jadwal Obat")
+    st.caption("Gunakan data obat fiktif untuk simulasi.")
 
-    # Menyimpan daftar obat
     if "daftar_obat" not in st.session_state:
-        st.session_state.daftar_obat = []
+        data = baca_data()
+        st.session_state.daftar_obat = data["daftar_obat"]
 
-    # Input obat
     nama = st.text_input("Nama Obat")
-    dosis = st.text_input("Dosis")
+
+    dosis = st.number_input(
+        "Jumlah unit per jadwal",
+        min_value=1,
+        value=1,
+        step=1
+    )
+
+    satuan = st.selectbox(
+        "Satuan obat",
+        ["Tablet", "Kapsul", "mL"]
+    )
+
     jam = st.time_input("Jam Minum Obat")
 
-    # Menambahkan obat
     if st.button("Tambah Jadwal"):
 
-        if nama and dosis:
+        nama = nama.strip()
+        jam_teks = jam.strftime("%H:%M")
+
+        duplikat = False
+        satuan_berbeda = False
+
+        for obat in st.session_state.daftar_obat:
+
+            if obat["nama"].lower() == nama.lower():
+
+                if obat["jam"] == jam_teks:
+                    duplikat = True
+
+                if obat["satuan"] != satuan:
+                    satuan_berbeda = True
+
+        if not nama:
+            st.warning("Nama obat harus diisi!")
+
+        elif duplikat:
+            st.warning("Jadwal obat tersebut sudah ada!")
+
+        elif satuan_berbeda:
+            st.warning("Gunakan satuan yang sama untuk obat yang sama!")
+
+        else:
 
             obat = {
-                "nama": nama,
+                "nama": nama.title(),
                 "dosis": dosis,
-                "jam": jam.strftime("%H:%M")
+                "satuan": satuan,
+                "jam": jam_teks
             }
 
             st.session_state.daftar_obat.append(obat)
+            data = baca_data()
+            data["daftar_obat"] = st.session_state.daftar_obat
+            simpan_data(data)
 
             st.success("Jadwal berhasil ditambahkan!")
 
-        else:
-            st.warning("Nama obat dan dosis harus diisi!")
-
-    # Menampilkan daftar obat
+    st.divider()
     st.subheader("Daftar Jadwal Obat")
 
-    for obat in st.session_state.daftar_obat:
-        st.write(
-            obat["nama"],
-            "-",
-            obat["dosis"],
-            "-",
-            obat["jam"]
-        )
+    if not st.session_state.daftar_obat:
+        st.info("Belum ada jadwal obat.")
+
+    for i, obat in enumerate(st.session_state.daftar_obat):
+
+        with st.container(border=True):
+
+            st.subheader(obat["nama"])
+
+            st.write(
+                "Dosis:",
+                obat["dosis"],
+                obat["satuan"]
+            )
+
+            st.write("Jam minum:", obat["jam"])
+
+            if st.button("Hapus jadwal", key=f"hapus-{i}"):
+                st.session_state.daftar_obat.pop(i)
+
+                data = baca_data()
+                data["daftar_obat"] = st.session_state.daftar_obat
+                simpan_data(data)
+
+                st.rerun()
 
 
 if __name__ == "__main__":
     tampilkan_jadwal_obat()
-
