@@ -1,7 +1,5 @@
 import streamlit as st
 from penyimpanan import baca_data, simpan_data
-import streamlit as st
-
 
 def tampilkan_jadwal_obat():
 
