@@ -1,0 +1,21 @@
+{
+    "metadata": {
+        "tanggal_mulai": "2026-12-07",
+        "jumlah_hari": 30,
+        "seed": 42,
+        "jenis_data": "Data fiktif untuk pengujian"
+    },
+    "total_catatan": 180,
+    "jumlah_status": {
+        "Sudah": 146,
+        "Belum Yakin": 15,
+        "Terlewat": 12,
+        "Perlu Dicek": 7
+    },
+    "persentase_status": {
+        "Sudah": 81.11,
+        "Belum Yakin": 8.33,
+        "Terlewat": 6.67,
+        "Perlu Dicek": 3.89
+    }
+}
