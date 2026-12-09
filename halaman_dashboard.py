@@ -1,11 +1,11 @@
-"""Halaman fungsional V5. UI publik dan saklar tetap berada di temani_app.py."""
+"""Halaman dashboard TEMANI. UI publik dan saklar tetap berada di app.py."""
 import json
 from datetime import date, datetime
 from html import escape
 from pathlib import Path
 
 import streamlit as st
-import penyimpanan_v5 as db
+import database_temani as db
 
 
 def keluarga():
@@ -55,7 +55,7 @@ def notifikasi():
             "role": st.session_state.user_role, "events": events}
     # Jangan memasukkan teks pengguna sebagai HTML/JS mentah.
     payload = json.dumps(data).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    js = Path(__file__).with_name("pengingat_v5.js").read_text(encoding="utf-8")
+    js = Path(__file__).with_name("notifikasi_obat.js").read_text(encoding="utf-8")
     js = js.replace("__DATA_TEMANI__", payload)
     st.html(f'''<div id="temani-notifikasi-v5">
         <button type="button" data-izin style="padding:8px 14px;cursor:pointer">Aktifkan notifikasi dan suara</button>
@@ -127,6 +127,7 @@ def halaman_jadwal():
             catatan = st.text_input("Catatan resep")
             petugas = st.selectbox("Penanggung jawab pengingat", anggota())
             kontrol = st.date_input("Tanggal kontrol (opsional)", value=None)
+            st.caption("Untuk obat yang sudah terdaftar, jam baru ditambahkan tanpa mengubah stok dan pengaturan lama.")
             aktif = st.checkbox("Aktifkan pengingat", value=True)
             if st.form_submit_button("Simpan jadwal", type="primary"):
                 try:
@@ -136,11 +137,14 @@ def halaman_jadwal():
                 except ValueError:
                     st.error("Isi nama dan jam yang valid, misalnya 08:00, 20:00.")
                 else:
-                    db.ubah("""INSERT INTO obat(nama,unit,satuan,jam,stok,catatan,aktif,petugas,kontrol)
-                        VALUES(?,?,?,?,?,?,?,?,?)""", (nama.strip(), int(unit), satuan, json.dumps(jam_list), int(stok), catatan,
-                        int(aktif), petugas, kontrol.isoformat() if kontrol else None))
-                    db.buat_jadwal()
-                    st.rerun()
+                    try:
+                        db.simpan_jadwal_obat(nama, unit, satuan, jam_list, stok,
+                                             catatan, aktif, petugas, kontrol)
+                    except ValueError as error:
+                        st.warning(str(error))
+                    else:
+                        db.buat_jadwal()
+                        st.rerun()
     else:
         st.caption("Pengaturan jadwal dikelola melalui akun keluarga.")
     for o in db.daftar_obat():
@@ -209,20 +213,31 @@ def halaman_kolaborasi():
     st.subheader("Kolaborasi Keluarga")
     tab1, tab2 = st.tabs(["Tugas Keluarga", "Komentar Keluarga"])
     with tab1:
+        st.subheader("Daftar anggota keluarga")
+        for orang in db.baca("SELECT nama, hubungan FROM anggota WHERE peran='Keluarga' ORDER BY nama"):
+            st.write(f'{orang["nama"]} — {orang["hubungan"] or "Hubungan belum diisi"}')
         if keluarga():
             with st.form("anggota_v5"):
                 nama = st.text_input("Nama anggota baru")
-                if st.form_submit_button("Tambah anggota") and nama.strip():
-                    db.ubah("INSERT OR IGNORE INTO anggota VALUES (?, 'Keluarga')", (nama.strip(),))
-                    st.rerun()
+                hubungan = st.selectbox("Hubungan keluarga", ["Ayah", "Ibu", "Anak", "Saudara", "Lainnya"])
+                if st.form_submit_button("Tambah anggota"):
+                    try:
+                        db.tambah_anggota(nama, hubungan)
+                    except ValueError as error:
+                        st.warning(str(error))
+                    else:
+                        st.rerun()
             with st.form("tugas_v5"):
                 judul = st.text_input("Judul tugas")
                 petugas = st.selectbox("Ditugaskan ke", anggota())
                 tenggat = st.date_input("Tenggat", value=None)
-                if st.form_submit_button("Tambah tugas") and judul.strip():
-                    db.ubah("INSERT INTO tugas(judul,anggota,status,tenggat) VALUES(?,?,'Belum selesai',?)",
-                            (judul.strip(), petugas, tenggat.isoformat() if tenggat else None))
-                    st.rerun()
+                if st.form_submit_button("Tambah tugas"):
+                    try:
+                        db.tambah_tugas(judul, petugas, tenggat)
+                    except ValueError as error:
+                        st.warning(str(error))
+                    else:
+                        st.rerun()
             obat = db.daftar_obat()
             if obat:
                 with st.form("petugas_v5"):

@@ -33,3 +33,7 @@ temani_data_v4.json
 # Sistem Operasi
 .DS_Store
 Thumbs.db
+
+# Hasil simulasi lokal TEMANI
+hasil_simulasi/
+riwayat_simulasi.json

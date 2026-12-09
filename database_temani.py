@@ -73,11 +73,15 @@ def inisialisasi():
         ]
         for sql in tabel:
             db.execute(sql)
+        # Kolom baru ditambahkan juga pada database V5 yang sudah terisi.
+        kolom_anggota = [row["name"] for row in db.execute("PRAGMA table_info(anggota)")]
+        if "hubungan" not in kolom_anggota:
+            db.execute("ALTER TABLE anggota ADD COLUMN hubungan TEXT NOT NULL DEFAULT ''")
         if db.execute("SELECT id FROM pengaturan WHERE id=1").fetchone():
             return
         for nama, peran in [("Ibu Ratna", "Lansia"), ("Andi", "Keluarga"),
                             ("Sinta", "Keluarga"), ("Rani", "Keluarga")]:
-            db.execute("INSERT INTO anggota VALUES (?,?)", (nama, peran))
+            db.execute("INSERT INTO anggota(nama,peran) VALUES (?,?)", (nama, peran))
         if DEMO:
             data = {"obat": [{"nama": "Obat Demo", "dosis": "1 tablet",
                              "jam": [], "stok": 20, "aktif": True}]}
@@ -87,7 +91,7 @@ def inisialisasi():
             if not isinstance(data, dict):
                 raise ValueError("Format JSON V4 tidak dikenal.")
         for nama in data.get("anggota_keluarga", []):
-            db.execute("INSERT OR IGNORE INTO anggota VALUES (?, 'Keluarga')", (nama,))
+            db.execute("INSERT OR IGNORE INTO anggota(nama,peran) VALUES (?, 'Keluarga')", (nama,))
         ids = {}
         for item in data.get("obat", []):
             # V4 menyimpan dosis sebagai teks. Jangan menebak dosis yang ambigu.
@@ -211,3 +215,59 @@ def minta_alarm(id_jadwal, anggota):
         db.execute("UPDATE konsumsi SET permintaan=?,pengirim=? WHERE id=?",
                    (sekarang().isoformat(), anggota, id_jadwal))
         return True
+
+
+# Validasi kontribusi kelompok: jadwal tidak boleh ganda dan satuan konsisten.
+def simpan_jadwal_obat(nama, unit, satuan, jam, stok, catatan, aktif, petugas, kontrol=None):
+    nama = nama.strip()
+    if not nama or not jam or unit < 1 or stok < 0:
+        raise ValueError("Nama, dosis, jam, dan stok harus valid.")
+    try:
+        jam = sorted({datetime.strptime(j, "%H:%M").strftime("%H:%M") for j in jam})
+    except (ValueError, TypeError):
+        raise ValueError("Jam harus berformat HH:MM.") from None
+    with koneksi(True) as db:
+        lama = db.execute("SELECT * FROM obat WHERE nama=? COLLATE NOCASE AND arsip=0", (nama,)).fetchall()
+        if len(lama) > 1:
+            raise ValueError("Ada beberapa data dengan nama sama. Periksa data lama sebelum menambah jadwal.")
+        if lama:
+            obat = lama[0]
+            if obat["satuan"].casefold() != satuan.casefold():
+                raise ValueError("Gunakan satuan yang sama untuk obat yang sama.")
+            if obat["unit"] != unit:
+                raise ValueError("Versi ini memakai dosis yang sama pada semua jam untuk satu obat.")
+            jam_lama = set(json.loads(obat["jam"]))
+            jam_baru = set(jam) - jam_lama
+            if not jam_baru:
+                raise ValueError("Jadwal obat tersebut sudah ada.")
+            # Jangan mereset stok fisik atau metadata lama saat menambah jam.
+            db.execute("UPDATE obat SET jam=? WHERE id=?", (json.dumps(sorted(jam_lama | jam_baru)), obat["id"]))
+            return obat["id"]
+        hasil = db.execute("""INSERT INTO obat(nama,unit,satuan,jam,stok,catatan,aktif,petugas,kontrol)
+            VALUES(?,?,?,?,?,?,?,?,?)""", (nama, int(unit), satuan, json.dumps(jam), int(stok), catatan,
+            int(aktif), petugas, kontrol.isoformat() if kontrol else None))
+        return hasil.lastrowid
+
+
+def tambah_anggota(nama, hubungan):
+    nama = nama.strip()
+    if not nama:
+        raise ValueError("Nama anggota harus diisi.")
+    with koneksi(True) as db:
+        if db.execute("SELECT 1 FROM anggota WHERE nama=? COLLATE NOCASE", (nama,)).fetchone():
+            raise ValueError("Anggota tersebut sudah terdaftar.")
+        db.execute("INSERT INTO anggota(nama,peran,hubungan) VALUES (?, 'Keluarga', ?)", (nama, hubungan))
+
+
+def tambah_tugas(judul, anggota, tenggat=None):
+    judul = judul.strip()
+    if not judul:
+        raise ValueError("Nama tugas harus diisi.")
+    with koneksi(True) as db:
+        if not db.execute("SELECT 1 FROM anggota WHERE nama=? AND peran='Keluarga'", (anggota,)).fetchone():
+            raise ValueError("Pilih anggota keluarga yang terdaftar.")
+        if db.execute("""SELECT 1 FROM tugas WHERE judul=? COLLATE NOCASE AND anggota=?
+            AND status != 'Selesai' AND tenggat IS ?""", (judul, anggota, tenggat.isoformat() if tenggat else None)).fetchone():
+            raise ValueError("Tugas tersebut sudah dibagikan.")
+        db.execute("INSERT INTO tugas(judul,anggota,status,tenggat) VALUES (?,?,'Belum selesai',?)",
+                   (judul, anggota, tenggat.isoformat() if tenggat else None))

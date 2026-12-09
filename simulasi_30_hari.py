@@ -139,13 +139,13 @@ def buat_simulasi(
     }
 
 
-def simpan_simulasi(data):
+def simpan_simulasi(data, lokasi=None):
     """
     Menyimpan hasil simulasi ke file JSON terpisah.
     Tidak mengubah data.json milik aplikasi utama.
     """
 
-    lokasi = Path(__file__).parent / "riwayat_simulasi.json"
+    lokasi = Path(lokasi) if lokasi is not None else Path(__file__).parent / "riwayat_simulasi.json"
 
     with open(lokasi, "w", encoding="utf-8") as file:
         json.dump(
@@ -157,12 +157,12 @@ def simpan_simulasi(data):
 
     return lokasi
 
-def baca_riwayat_simulasi():
+def baca_riwayat_simulasi(lokasi=None):
     """
     Membaca riwayat simulasi dari file JSON.
     """
 
-    lokasi = Path(__file__).parent / "riwayat_simulasi.json"
+    lokasi = Path(lokasi) if lokasi is not None else Path(__file__).parent / "riwayat_simulasi.json"
 
     if not lokasi.exists():
         return None
@@ -237,7 +237,7 @@ def tampilkan_laporan_simulasi(data):
 
     print("=" * 40)
 
-def simpan_laporan_simulasi(data):
+def simpan_laporan_simulasi(data, lokasi=None):
     """
     Menyimpan ringkasan simulasi ke JSON.
     """
@@ -252,7 +252,7 @@ def simpan_laporan_simulasi(data):
         "persentase_status": persentase
     }
 
-    lokasi = Path(__file__).parent / "laporan_simulasi.json"
+    lokasi = Path(lokasi) if lokasi is not None else Path(__file__).parent / "laporan_simulasi.json"
 
     with open(lokasi, "w", encoding="utf-8") as file:
         json.dump(
