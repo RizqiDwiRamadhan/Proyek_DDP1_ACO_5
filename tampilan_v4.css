@@ -1,0 +1,517 @@
+/* =========================================================
+   TEMANI - CSS FINAL
+   Fokus: sederhana, terbaca, rapi, dan nyaman untuk demo
+========================================================= */
+
+/* =========================
+   1. Variabel warna
+========================= */
+:root {
+    --tm-bg: #f7f7f1;
+    --tm-surface: #ffffff;
+    --tm-soft: #eef4ea;
+    --tm-line: #d9e3d6;
+    --tm-text: #18392d;
+    --tm-muted: #5b6c61;
+    --tm-accent: #2f7d46;
+    --tm-accent-soft: #dcedd6;
+    --tm-hero-tint: rgba(255, 255, 255, 0.90);
+    --tm-shadow: 0 16px 40px rgba(0, 0, 0, 0.08);
+}
+
+html[data-temani-theme="dark"] {
+    --tm-bg: #162019;
+    --tm-surface: #202b23;
+    --tm-soft: #26362b;
+    --tm-line: #344337;
+    --tm-text: #eef3ef;
+    --tm-muted: #b8c6bb;
+    --tm-accent: #9dd58b;
+    --tm-accent-soft: rgba(157, 213, 139, 0.14);
+    --tm-hero-tint: rgba(20, 29, 23, 0.88);
+    --tm-shadow: 0 16px 40px rgba(0, 0, 0, 0.30);
+}
+
+/* =========================
+   2. Dasar aplikasi
+========================= */
+.stApp {
+    background: var(--tm-bg);
+    color: var(--tm-text);
+}
+
+.block-container {
+    max-width: 1240px;
+    padding-top: 1rem;
+    padding-bottom: 3rem;
+}
+
+.stApp {
+    color: var(--tm-text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+.stApp p,
+.stApp label,
+.stApp li,
+.stApp small {
+    color: var(--tm-text);
+}
+
+.stApp h1,
+.stApp h2,
+.stApp h3,
+.stApp h4 {
+    color: var(--tm-text);
+    margin-top: 0;
+}
+
+.stApp h1 {
+    font-size: 2.4rem;
+    letter-spacing: -0.04em;
+    line-height: 1.05;
+}
+
+.stApp h2 {
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+}
+
+.stApp hr {
+    border-color: var(--tm-line);
+}
+
+/* =========================
+   3. Komponen umum
+========================= */
+.tm-card {
+    background: var(--tm-surface);
+    border: 1px solid var(--tm-line);
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: var(--tm-shadow);
+}
+
+.tm-card-soft {
+    background: var(--tm-soft);
+    border: 1px solid var(--tm-line);
+    border-radius: 20px;
+    padding: 16px;
+}
+
+.tm-section-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.45rem;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.tm-section-title svg {
+    color: var(--tm-accent);
+}
+
+.tm-muted {
+    color: var(--tm-muted);
+}
+
+.tm-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--tm-surface);
+    border: 1px solid var(--tm-line);
+    border-radius: 999px;
+    padding: 10px 14px;
+    margin: 6px 8px 0 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--tm-text);
+}
+
+.tm-status-ok {
+    display: inline-block;
+    background: #dff4e2;
+    color: #1e6b35;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.tm-status-warn {
+    display: inline-block;
+    background: #fff0d7;
+    color: #9a6a00;
+    border-radius: 999px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+/* =========================
+   4. Navbar publik (sebelum sign in)
+========================= */
+.tm-public-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 0 8px;
+}
+
+.tm-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.tm-brand-logo {
+    color: var(--tm-accent);
+    display: flex;
+    align-items: center;
+}
+
+.tm-brand-text {
+    display: flex;
+    flex-direction: column;
+}
+
+.tm-brand-name {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+}
+
+.tm-brand-tagline {
+    font-size: 0.95rem;
+    color: var(--tm-muted);
+    margin-top: 2px;
+}
+
+.tm-link-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    background: var(--tm-accent);
+    color: #ffffff !important;
+    border-radius: 999px;
+    padding: 12px 18px;
+    font-weight: 700;
+    box-shadow: var(--tm-shadow);
+}
+
+/* =========================
+   5. Hero besar
+========================= */
+.tm-hero {
+    position: relative;
+    min-height: 78vh;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 32px;
+    padding: 56px 48px;
+    overflow: hidden;
+    border-radius: 32px;
+    margin-top: 10px;
+    margin-bottom: 28px;
+    background: var(--tm-surface);
+    box-shadow: var(--tm-shadow);
+}
+
+.tm-hero-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+}
+
+.tm-hero-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+
+    background: linear-gradient(
+        90deg,
+        rgba(247, 247, 241, 0.88) 0%,
+        rgba(247, 247, 241, 0.65) 35%,
+        rgba(247, 247, 241, 0.25) 70%,
+        rgba(247, 247, 241, 0.05) 100%
+    );
+}
+
+html[data-temani-theme="dark"] .tm-hero-overlay {
+    background:
+        linear-gradient(
+            90deg,
+            rgba(17, 24, 18, 0.94) 0%,
+            rgba(17, 24, 18, 0.82) 24%,
+            rgba(17, 24, 18, 0.62) 48%,
+            rgba(17, 24, 18, 0.28) 72%,
+            rgba(17, 24, 18, 0.12) 100%
+        );
+}
+
+.tm-hero-content,
+.tm-hero-visual {
+    position: relative;
+    z-index: 2;
+}
+
+.tm-hero-content {
+    max-width: 700px;
+}
+
+.tm-hero-kicker {
+    display: inline-block;
+    font-size: 0.92rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tm-accent);
+    margin-bottom: 14px;
+}
+
+.tm-hero-title {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(46px, 5.7vw, 82px);
+    line-height: 1.02;
+    letter-spacing: -0.05em;
+    color: var(--tm-text);
+    margin: 0 0 18px 0;
+}
+
+.tm-hero-title .accent {
+    color: var(--tm-accent);
+}
+
+.tm-hero-desc {
+    font-size: clamp(17px, 1.45vw, 22px);
+    line-height: 1.7;
+    color: var(--tm-muted);
+    max-width: 42rem;
+    margin-bottom: 20px;
+}
+
+.tm-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.tm-chip {
+    padding: 11px 16px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.42);
+    backdrop-filter: blur(6px);
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--tm-text);
+}
+
+html[data-temani-theme="dark"] .tm-chip {
+    background: rgba(37, 52, 41, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tm-hero-visual {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.tm-hero-clock-wrap {
+    width: min(100%, 520px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.tm-hero-art {
+    width: 100%;
+    max-width: 430px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 24px 45px rgba(0, 0, 0, 0.18));
+}
+
+/* =========================
+   6. Card sign in
+========================= */
+.tm-signin-card {
+    max-width: 560px;
+    margin: 0 auto 24px auto;
+}
+
+/* =========================
+   7. Navbar dashboard (setelah sign in)
+========================= */
+.tm-appbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 18px;
+    padding: 16px 0 10px;
+}
+
+.tm-user-box {
+    text-align: right;
+}
+
+.tm-user-name {
+    font-weight: 800;
+}
+
+.tm-user-role {
+    color: var(--tm-muted);
+    font-size: 0.95rem;
+}
+
+/* =========================
+   8. Komentar
+========================= */
+.tm-comment {
+    background: var(--tm-soft);
+    border: 1px solid var(--tm-line);
+    border-radius: 18px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+}
+
+.tm-comment-head {
+    font-weight: 700;
+    margin-bottom: 4px;
+}
+
+.tm-comment-time {
+    color: var(--tm-muted);
+    font-size: 0.9rem;
+}
+
+/* =========================
+   9. Widget Streamlit
+========================= */
+.stTextInput input,
+.stTextArea textarea,
+.stSelectbox div[data-baseweb="select"] > div,
+.stNumberInput input,
+.stTimeInput input {
+    border-radius: 14px !important;
+    background: var(--tm-surface) !important;
+    color: var(--tm-text) !important;
+    border: 1px solid var(--tm-line) !important;
+}
+
+.stButton > button,
+.stFormSubmitButton > button {
+    min-height: 44px;
+    border-radius: 14px !important;
+    font-weight: 700 !important;
+    border: 1px solid var(--tm-line) !important;
+}
+
+.stButton > button[kind="primary"],
+.stFormSubmitButton > button[kind="primary"] {
+    background: var(--tm-accent) !important;
+    color: #ffffff !important;
+    border-color: var(--tm-accent) !important;
+}
+
+div[data-testid="stMetric"] {
+    background: var(--tm-surface);
+    border: 1px solid var(--tm-line);
+    border-radius: 20px;
+    padding: 12px 16px;
+    box-shadow: var(--tm-shadow);
+}
+
+div[data-testid="stMetricLabel"],
+div[data-testid="stMetricValue"] {
+    color: var(--tm-text) !important;
+}
+
+.stTabs [data-baseweb="tab-list"] {
+    gap: 8px;
+}
+
+.stTabs [data-baseweb="tab"] {
+    border-radius: 999px;
+    padding: 10px 16px;
+}
+
+@media (max-width: 980px) {
+    .tm-public-nav,
+    .tm-appbar {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .tm-user-box {
+        text-align: left;
+    }
+
+    .tm-hero {
+        grid-template-columns: 1fr;
+        min-height: auto;
+        padding: 40px 24px;
+    }
+
+    .tm-hero-art {
+        max-width: 300px;
+    }
+
+    .tm-hero-overlay {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(255, 255, 255, 0.90) 0%,
+                rgba(255, 255, 255, 0.74) 38%,
+                rgba(255, 255, 255, 0.22) 100%
+            );
+    }
+
+    html[data-temani-theme="dark"] .tm-hero-overlay {
+        background:
+            linear-gradient(
+                180deg,
+                rgba(17, 24, 18, 0.92) 0%,
+                rgba(17, 24, 18, 0.78) 38%,
+                rgba(17, 24, 18, 0.28) 100%
+            );
+    }
+}
+
+.stApp h1.tm-hero-title {
+    font-family: Georgia, serif;
+    font-size: clamp(44px, 6vw, 88px);
+    font-weight: 500;
+    line-height: 1.05;
+}
+
+.tm-hero-art {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+}
+
+.tm-hero {
+    min-height: 82vh;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--tm-soft);
+}
+
+.stButton button[kind="primary"] p,
+.stFormSubmitButton button[kind="primary"] p {
+    color: #ffffff !important;
+}

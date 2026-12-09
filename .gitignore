@@ -1,5 +1,35 @@
+# Virtual Environment
 .venv/
+venv/
+
+# Python Cache
 __pycache__/
-data.json
-.pytest_cache/
 *.pyc
+*.pyo
+.pytest_cache/
+
+# Database SQLite
+*.sqlite3
+*.sqlite3-shm
+*.sqlite3-wal
+*.sqlite3-journal
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+
+# Data Lokal TEMANI
+data.json
+temani_data_v4.json
+
+# Environment dan Credentials
+.env
+.streamlit/secrets.toml
+
+# File Sementara
+*.tmp
+*.log
+
+# Sistem Operasi
+.DS_Store
+Thumbs.db

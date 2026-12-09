@@ -1,0 +1,98 @@
+/* TEMANI — Quiet Healthcare. Satu font, 8-point spacing, warna datar.
+   CSS terpisah agar logika Python tetap sederhana. Tidak mengatur saklar. */
+:root {
+  --td-bg: #f7f6ef;
+  --td-paper: #ffffff;
+  --td-side: #efefe7;
+  --td-text: #20392d;
+  --td-muted: #53645a;
+  --td-line: #c9d2c7;
+  --td-green: #245b42;
+  --td-on-green: #ffffff;
+  --td-soft: #e1ebdf;
+  --td-focus: #23734c;
+  --td-font: 'Segoe UI', system-ui, sans-serif;
+  --td-s1: 4px; --td-s2: 8px; --td-s3: 12px; --td-s4: 16px;
+  --td-s5: 24px; --td-s6: 32px; --td-s7: 48px; --td-s8: 64px;
+  --td-radius: 8px;
+  --td-ease: cubic-bezier(.22,1,.36,1);
+}
+html[data-temani-theme="dark"] {
+  --td-bg: #151e19; --td-paper: #202b24; --td-side: #1b271f;
+  --td-text: #edf3ea; --td-muted: #bdcbbf; --td-line: #516456;
+  --td-green: #a4d1ae; --td-on-green: #142a1b;
+  --td-soft: #314639; --td-focus: #a4d1ae;
+  /* Selaraskan token dari saklar V3, tanpa menimpa JavaScript fisikanya. */
+  --tm-bg: var(--td-bg) !important; --tm-surface: var(--td-paper) !important;
+  --tm-secondary: var(--td-side) !important; --tm-text: var(--td-text) !important;
+  --tm-muted: var(--td-muted) !important; --tm-border: var(--td-line) !important;
+  --tm-accent: var(--td-green) !important; --tm-on-accent: var(--td-on-green) !important;
+}
+html body .stApp, html body [data-testid="stAppViewContainer"],
+html body [data-testid="stMain"], html body [data-testid="stHeader"] {
+  background: var(--td-bg) !important; color: var(--td-text) !important;
+}
+.stApp {font-family:var(--td-font); font-size:16px;}
+.stApp :is(h1,h2,h3,h4,h5,h6,p,label,button,input,textarea,[data-testid="stMarkdownContainer"],[data-testid="stMetricValue"],[data-testid="stMetricLabel"]) {font-family:var(--td-font);}
+/* Native Streamlit layout: tidak ada negative margin, transform, atau overlay. */
+.stApp .block-container {max-width: 1080px; padding: var(--td-s8) var(--td-s7) var(--td-s7);}
+.stApp [data-testid="stMainBlockContainer"] {max-width:1080px; padding:var(--td-s8) var(--td-s7) var(--td-s7);}
+.stApp :is(h1,h2,h3,h4) {color:var(--td-text)!important; font-weight:600; letter-spacing:-.025em; line-height:1.2; text-wrap:balance;}
+.stApp h1 {font-size:clamp(2rem,3vw,2.5rem); padding:0 0 var(--td-s4);}
+.stApp h2 {font-size:1.75rem; padding:var(--td-s2) 0;}
+.stApp h3 {font-size:1.25rem;}
+.stApp [data-testid="stMarkdownContainer"] p {font-size:1.125rem;line-height:1.65;color:var(--td-text);}
+.stApp [data-testid="stCaptionContainer"] p {font-size:.875rem;color:var(--td-muted)!important;line-height:1.5;}
+.stApp [data-testid="stWidgetLabel"] p {font-size:1rem;font-weight:600;line-height:1.5;color:var(--td-text)!important;}
+.stApp [data-testid="stVerticalBlock"] {gap:var(--td-s4);}
+/* Sidebar */
+html body [data-testid="stSidebar"], html body [data-testid="stSidebarContent"] {background:var(--td-side)!important;color:var(--td-text)!important;}
+.stApp [data-testid="stSidebar"] [data-testid="stVerticalBlock"] {gap:var(--td-s4);}
+.temani-brand {display:flex;align-items:center;gap:12px;padding:0 0 24px;border-bottom:1px solid var(--td-line);color:var(--td-green);}
+.temani-brand svg {flex:0 0 40px;}
+.temani-brand strong {display:block;letter-spacing:.12em;font-size:20px;font-weight:700;}
+.temani-brand span {display:block;color:var(--td-muted);font-size:14px;line-height:1.5;margin-top:4px;}
+.temani-menu-label {font-size:12px;letter-spacing:.1em;font-weight:650;color:var(--td-muted);margin-top:8px;}
+.stApp [data-testid="stSidebar"] [data-testid="stRadio"] [role="radiogroup"] {gap:4px;}
+.stApp [data-testid="stSidebar"] [data-testid="stRadio"] label {min-height:44px;display:flex;align-items:center;padding:8px;border-radius:var(--td-radius);color:var(--td-text)!important;}
+.stApp [data-testid="stSidebar"] [data-testid="stRadio"] label p {font-size:16px!important;line-height:1.4;}
+.stApp [data-testid="stSidebar"] [data-testid="stRadio"] label:has(input:checked) {background:var(--td-soft);}
+/* Form: native widgets retain keyboard and validation behavior. */
+.stApp :is([data-baseweb="input"],[data-baseweb="base-input"],[data-baseweb="textarea"],[data-baseweb="select"]>div) {background:var(--td-paper)!important;border-color:var(--td-line)!important;border-radius:var(--td-radius)!important;color:var(--td-text)!important;min-height:48px;box-shadow:none!important;}
+.stApp :is(input,textarea) {font-size:1rem!important;color:var(--td-text)!important;caret-color:var(--td-text);}
+.stApp :is(input,textarea)::placeholder {color:var(--td-muted);opacity:1;}
+.stApp [data-baseweb="select"] {font-size:1rem;}
+.stApp [data-baseweb="select"] :is(input,span) {color:var(--td-text);}
+.stApp :is([data-testid="stButton"],[data-testid="stFormSubmitButton"],[data-testid="stDownloadButton"]) button {min-height:48px;padding:8px 20px;border-radius:var(--td-radius);border:1px solid var(--td-line);background:var(--td-paper);color:var(--td-text);font-weight:600;box-shadow:none;transition:background-color 180ms var(--td-ease),border-color 180ms var(--td-ease);}
+.stApp :is([data-testid="stButton"],[data-testid="stFormSubmitButton"],[data-testid="stDownloadButton"]) button p {font-size:1rem;line-height:1.4;}
+.stApp :is(button[kind="primary"],button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primary"],button[data-testid="stBaseButton-primaryFormSubmit"]) {background:var(--td-green)!important;color:var(--td-on-green)!important;border-color:var(--td-green)!important;}
+.stApp :is(button[kind="primary"],button[kind="primaryFormSubmit"],button[data-testid="stBaseButton-primary"],button[data-testid="stBaseButton-primaryFormSubmit"]) p {color:var(--td-on-green)!important;}
+.stApp :is([data-testid="stButton"],[data-testid="stFormSubmitButton"],[data-testid="stDownloadButton"]) button:not(:disabled):hover {border-color:var(--td-focus)!important;}
+.stApp :is(button,input,textarea,[role="combobox"]):focus-visible {outline:2px solid var(--td-focus);outline-offset:2px;}
+.stApp button:disabled {opacity:.55;cursor:not-allowed;}
+/* Existing cards, metrics and alerts. No new decorative card nesting. */
+.stApp :is([data-testid="stVerticalBlockBorderWrapper"],[data-testid="stForm"]) {border-color:var(--td-line)!important;border-radius:var(--td-radius)!important;}
+.stApp [data-testid="stMetricValue"] {font-size:2rem;font-weight:600;letter-spacing:-.02em;color:var(--td-text)!important;}
+.stApp [data-testid="stMetricLabel"] p {font-size:1rem;}
+.stApp hr {border-color:var(--td-line);margin:var(--td-s6) 0;}
+.stApp [data-testid="stAlert"] {border-radius:var(--td-radius);}
+/* Optional landing: open composition, real CTA in Python, numbered features. */
+.temani-landing {max-width:760px;padding:var(--td-s5) 0 0;color:var(--td-text);}
+.temani-landing-brand {display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.12em;color:var(--td-green);margin-bottom:var(--td-s7);}
+.temani-eyebrow {font-size:14px;font-weight:650;letter-spacing:.08em;color:var(--td-muted);margin-bottom:16px;}
+.stApp .temani-landing h1 {font-size:clamp(2.5rem,5.5vw,3.5rem);line-height:1.08;font-weight:600;letter-spacing:-.045em;max-width:100%;padding:0;margin:0 0 24px;text-wrap:balance;}
+.stApp .temani-landing p {font-size:1.125rem;line-height:1.65;color:var(--td-muted)!important;max-width:56ch;margin:0;}
+.temani-feature-list {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-top:32px;margin-top:32px;border-top:1px solid var(--td-line);}
+.temani-feature-list>div {min-width:0;}
+.temani-feature-list span {font-size:12px;font-weight:650;letter-spacing:.08em;color:var(--td-muted);}
+.stApp .temani-feature-list h3 {font-size:1.25rem;margin:8px 0;}
+.stApp .temani-feature-list p {font-size:1rem;color:var(--td-muted)!important;line-height:1.55;}
+.stApp .temani-demo-note {color:var(--td-muted)!important;font-size:14px;margin-top:24px;}
+@media (max-width: 768px) {
+  .stApp :is(.block-container,[data-testid="stMainBlockContainer"]) {padding:64px 16px 32px;}
+  .temani-feature-list {grid-template-columns:1fr;gap:24px;}
+  .temani-landing-brand {margin-bottom:32px;}
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp :is([data-testid="stButton"],[data-testid="stFormSubmitButton"],[data-testid="stDownloadButton"]) button {transition:none;}
+}
