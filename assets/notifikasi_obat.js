@@ -51,21 +51,35 @@
         await state.audio.resume();
     }
 
+    // Worker cukup aktif dalam scope folder static. Tidak perlu mengontrol halaman utama.
+    async function tungguWorker(reg) {
+        for (let i = 0; i < 80; i++) {
+            if (reg.active?.state === 'activated') return reg;
+            await new Promise(resolve => setTimeout(resolve, 100));
+        }
+        throw new Error('Worker belum aktif setelah 8 detik');
+    }
+
     function siapkanWorker() {
-        if (!aman || !('serviceWorker' in navigator)) return Promise.resolve(null);
+        if (!aman || !('serviceWorker' in navigator)) {
+            state.workerStatus = 'tidak tersedia';
+            state.workerError = 'Perlu HTTPS dan browser yang mendukung Service Worker';
+            return Promise.resolve(null);
+        }
         if (!state.workerPromise) {
             state.workerStatus = 'menyiapkan';
-            state.workerPromise = navigator.serviceWorker.register('/temani-sw.js', {scope: '/'})
-                .then(reg => {
-                    if (reg.active) return reg;
-                    // Jangan menunggu tanpa batas apabila worker gagal diaktifkan.
-                    return Promise.race([
-                        navigator.serviceWorker.ready,
-                        new Promise((_, reject) => setTimeout(() => reject(new Error('Worker belum aktif')), 6000))
-                    ]);
-                })
+            state.workerError = '';
+            // Rute file static resmi Streamlit; scope mengikuti lokasi file.
+            state.workerPromise = navigator.serviceWorker.register(
+                '/app/static/temani-sw.js', {scope: '/app/static/'}
+            )
+                .then(tungguWorker)
                 .then(reg => { state.workerStatus = 'siap'; return reg; })
-                .catch(() => { state.workerStatus = 'tidak tersedia'; return null; });
+                .catch(err => {
+                    state.workerStatus = 'tidak tersedia';
+                    state.workerError = err.message;
+                    return null;
+                });
         }
         return state.workerPromise;
     }
@@ -91,8 +105,9 @@
             status.textContent = 'Aktifkan izin notifikasi dahulu. HP memerlukan HTTPS.';
             return;
         }
+        if (state.workerStatus === 'tidak tersedia') state.workerPromise = null;
         const berhasil = await kirimNotifikasi('Ini tes notifikasi perangkat TEMANI.', 'temani-tes');
-        status.textContent = berhasil ? 'Tes notifikasi dikirim ke sistem.' : 'Tes gagal. Periksa HTTPS, Service Worker dan izin perangkat.';
+        status.textContent = berhasil ? 'Tes notifikasi dikirim ke sistem.' : 'Tes gagal. Periksa HTTPS, Service Worker dan izin perangkat. ' + (state.workerError || '');
     };
 
     // Keluarga menerima notifikasi, tetapi alarm berbunyi pada akun lansia.
@@ -143,7 +158,8 @@
         status.textContent = 'Notifikasi perangkat: ' + (tersedia ? Notification.permission : 'tidak didukung pada koneksi ini') +
             (lansia
                 ? ' | Suara: ' + (state.audio?.state === 'running' ? 'siap' : 'belum diaktifkan')
-                : ' | Suara: khusus akun lansia') + ' | Service Worker: ' + (state.workerStatus || 'belum disiapkan');
+                : ' | Suara: khusus akun lansia') + ' | Service Worker: ' + (state.workerStatus || 'belum disiapkan') +
+            (state.workerError ? ' (' + state.workerError + ')' : '');
         const aktif = data.events.filter(e => e.sound).map(e => prefix + e.key);
         if (state.alarm && !aktif.includes(state.alarm.key)) berhenti();
         tombolStop.hidden = !state.alarm;
@@ -178,4 +194,7 @@
     };
     tombolStop.onclick = () => { berhenti(); tombolStop.hidden = true; };
     periksa();
+    if (aman && Notification.permission === 'granted' && !state.workerPromise) {
+        siapkanWorker().then(() => { if (panel.isConnected) periksa(); });
+    }
 })();

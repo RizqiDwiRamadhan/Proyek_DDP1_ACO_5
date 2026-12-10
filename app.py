@@ -1,52 +1,14 @@
-import base64
 from html import escape
-from pathlib import Path
 
 import streamlit as st
 
-from ikon_temani import HERO_ART, ikon as ikon_svg
-from saklar_tema import tampilkan_saklar_tema
+from tampilan import (HERO_ART, gambar_svg, ikon, inject_css,
+                      gambar_background, section_title, tampilkan_saklar_tema)
 import database_temani as db
 from halaman_dashboard import (notifikasi, halaman_pengingat, halaman_jadwal,
                           halaman_stok, halaman_kolaborasi, halaman_ringkasan)
 
-from halaman_simulasi import halaman_simulasi
-
-
-def gambar_svg(svg, kelas="", ukuran=None):
-    """Menampilkan SVG sebagai gambar, bukan teks HTML mentah."""
-    # Gambar SVG terpisah tidak mewarisi warna CSS dari halaman.
-    warna = {
-        "currentColor": "#2f7d46",
-        "var(--v-ink)": "#193d30",
-        "var(--v-accent)": "#256446",
-        "var(--v-lime)": "#c9dda0",
-        "var(--v-paper)": "#ffffff",
-        "var(--v-line)": "#d4ded2",
-        "var(--v-muted)": "#52665b",
-    }
-    for asal, pengganti in warna.items():
-        svg = svg.replace(asal, pengganti)
-
-    encoded = base64.b64encode(svg.encode("utf-8")).decode("utf-8")
-    lebar = f'width="{ukuran}"' if ukuran else ""
-    alt = "Ilustrasi jam pengingat obat" if kelas == "tm-hero-art" else ""
-
-    return f"""
-        <img src="data:image/svg+xml;base64,{encoded}"
-             class="{kelas}" {lebar} alt="{alt}">
-    """
-
-
-def ikon(nama, ukuran=22):
-    """Membaca ikon dari ikon_temani.py dan mengatur ukurannya."""
-    try:
-        svg = ikon_svg(nama)
-    except KeyError:
-        # Ikon check belum tersedia pada versi ikon_temani.py yang lama.
-        svg = ikon_svg("logo")
-
-    return gambar_svg(svg, ukuran=ukuran)
+from simulasi_30_hari import halaman_simulasi
 
 
 # =========================================================
@@ -57,10 +19,6 @@ st.set_page_config(
     layout="wide"
 )
 
-BASE_DIR = Path(__file__).parent
-CSS_FILE = BASE_DIR / "tampilan_dasar.css"
-CSS_FULL = BASE_DIR / "tampilan_beranda.css"
-HERO_IMAGE = BASE_DIR / "assets" / "hero-lansia.png"
 
 MENU_ITEMS = [
     "Pengingat",
@@ -76,65 +34,16 @@ MENU_ITEMS = [
 # STATE
 # =========================================================
 def init_state():
-    if "logged_in" not in st.session_state:
-        st.session_state.logged_in = False
-
-    if "user_name" not in st.session_state:
-        st.session_state.user_name = ""
-
-    if "user_role" not in st.session_state:
-        st.session_state.user_role = ""
-
-    if "menu" not in st.session_state:
-        st.session_state.menu = "Pengingat"
-
-    if "show_login_form" not in st.session_state:
-        st.session_state.show_login_form = False
-
-
-# =========================================================
-# TAMPILAN / CSS
-# =========================================================
-def inject_css():
-    # CSS asli tetap digunakan; aturan tambahan hanya untuk layout dan tema.
-    st.html(CSS_FILE)
-    st.html(CSS_FULL)
-
-
-# =========================================================
-# UTIL HERO BACKGROUND
-# =========================================================
-def gambar_background():
-    """Membaca foto dari folder assets."""
-
-    if not HERO_IMAGE.is_file():
-        return ""
-
-    encoded = base64.b64encode(
-        HERO_IMAGE.read_bytes()
-    ).decode("utf-8")
-
-    return f"""
-        <img
-            class="tm-hero-bg"
-            src="data:image/png;base64,{encoded}"
-            alt=""
-        >
-    """
-
-def section_title(judul, icon_name, deskripsi=""):
-
-    st.html(
-        f"""
-        <div class="tm-section-title">
-            {ikon(icon_name, 22)}
-            <span>{escape(judul)}</span>
-        </div>
-        """
-    )
-
-    if deskripsi:
-        st.caption(deskripsi)
+    nilai_awal = {
+        "logged_in": False,
+        "user_name": "",
+        "user_role": "",
+        "menu": "Pengingat",
+        "show_login_form": False,
+    }
+    for nama, nilai in nilai_awal.items():
+        if nama not in st.session_state:
+            st.session_state[nama] = nilai
 
 
 # =========================================================
@@ -442,18 +351,17 @@ def halaman_dashboard():
     notifikasi()
     st.write("")
 
-    if st.session_state.menu == "Pengingat":
-        halaman_pengingat()
-    elif st.session_state.menu == "Jadwal Obat":
-        halaman_jadwal()
-    elif st.session_state.menu == "Obat & Stok":
-        halaman_stok()
-    elif st.session_state.menu == "Kolaborasi Keluarga":
-        halaman_kolaborasi()
-    elif st.session_state.menu == "Ringkasan":
-        halaman_ringkasan()
-    elif st.session_state.menu == "Simulasi 30 Hari":
-        halaman_simulasi()
+    # Menu dan fungsi yang dijalankan.
+    halaman = {
+        "Pengingat": halaman_pengingat,
+        "Jadwal Obat": halaman_jadwal,
+        "Obat & Stok": halaman_stok,
+        "Kolaborasi Keluarga": halaman_kolaborasi,
+        "Ringkasan": halaman_ringkasan,
+        "Simulasi 30 Hari": halaman_simulasi,
+    }
+    if st.session_state.menu in halaman:
+        halaman[st.session_state.menu]()
 
 
 # =========================================================

@@ -36,23 +36,21 @@ Gunakan Chrome biasa untuk Ibu Ratna (Lansia) dan Edge biasa untuk Andi (Keluarg
 - Simulasi 30 hari: tiga pengguna fiktif, dua jadwal per hari (180 catatan), status probabilistik, tabel, grafik batang, diagram lingkaran, dan ekspor JSON. Kategori simulasi lama dipertahankan secara terpisah dari status konfirmasi aktual.
 - Hero, About, sign in dan saklar tema tetap menggunakan desain V5.
 
-## Struktur kode aktif
+## Struktur kode aktif (V10)
 
-| File | Fungsi |
+| File/folder | Fungsi |
 |---|---|
-| `app.py` | Entry point tunggal: halaman publik, login, navbar dan navigasi |
-| `halaman_dashboard.py` | Pengingat, jadwal, stok, tugas, komentar dan ringkasan |
-| `database_temani.py` | SQLite, jadwal, konfirmasi, validasi dan transaksi stok |
-| `halaman_simulasi.py` | Antarmuka Streamlit untuk simulasi |
-| `simulasi_30_hari.py` | Algoritma probabilitas dan pengolahan laporan kontribusi anggota |
-| `notifikasi_obat.js` | Notifikasi browser dan suara |
-| `saklar_tema.py`, `saklar_tema.js` | Saklar gelap/terang dengan animasi |
-| `ikon_temani.py` | Ikon dan ilustrasi SVG |
-| `tampilan_dasar.css`, `tampilan_beranda.css` | CSS tampilan, layout dan tema |
-| `uji_integrasi_temani.py` | Pengujian logika database dengan data sementara |
-| `uji_simulasi_temani.py` | Pengujian simulasi tanpa Streamlit |
+| `app.py` | Halaman publik, sign in, navbar, pemilihan menu |
+| `halaman_dashboard.py` | Pengingat, jadwal, stok, kolaborasi, ringkasan |
+| `database_temani.py` | SQLite, validasi, transaksi stok dan alarm |
+| `simulasi_30_hari.py` | Algoritma, laporan dan tampilan simulasi |
+| `tampilan.py` | Ikon SVG, gambar, CSS dan komponen saklar |
+| `assets/` | Foto hero, satu CSS, JavaScript saklar dan notifikasi |
+| `static/temani-sw.js` | Service Worker V9 untuk notifikasi |
+| `tests/` | Pengujian Python dan JavaScript |
+| `arsip_kode_lama/` | Kontribusi JSON dan modul lama; bukan aplikasi aktif |
 
-Kode JSON lama dipertahankan untuk histori kontribusi dan kompatibilitas pengujian. `arsip_kode_lama/app_json.py`, `jadwal_obat.py`, `konfirmasi_dosis.py`, `tugas_keluarga.py`, `stok_obat.py`, `ringkasan.py`, `penyimpanan.py`, `penyimpanan_v4.py`, `uji_integrasi.py`, `tampilan.py`, dan `tampilan.css` bukan entry point atau jalur penyimpanan aktif aplikasi V6. Jangan menjalankan aplikasi lama untuk memperbarui data V6.
+Database, JSON lokal dan contoh hasil simulasi tidak dipindahkan. Nama database tetap sama agar kompatibel dengan deployment lama. Arsitektur V9 dan rute worker tidak diubah.
 
 ## Penyimpanan dan batasan
 
@@ -63,9 +61,8 @@ Notifikasi dan suara bergantung pada izin browser dan sesi aktif. Push notificat
 ## Pengujian
 
 ```powershell
-python uji_integrasi_temani.py
-python uji_simulasi_temani.py
-python -m pytest tests
+python -m pytest tests -v
+node tests/uji_notifikasi.js
 ```
 
-Tes lama dipertahankan; jalankan untuk mendeteksi dampak pada kontribusi lama. Pengujian dua browser tetap diperlukan untuk notifikasi dan audio.
+Node.js opsional. Tes simulasi asli anggota tetap ada. Periksa juga seluruh UI dan alur dua akun di browser; tes otomatis bukan bukti notifikasi HP berhasil.

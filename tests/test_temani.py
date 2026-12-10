@@ -1,14 +1,21 @@
 """Uji logika tanpa Streamlit; database sementara, bukan data pengguna."""
 import json
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import database_temani as db
 
+from simulasi_30_hari import (buat_simulasi, simpan_simulasi, baca_riwayat_simulasi,
+                             hitung_ringkasan_simulasi, hitung_persentase_status,
+                             simpan_laporan_simulasi)
 
-def uji():
+
+def test_integrasi_temani(monkeypatch):
+    # Pulihkan konfigurasi modul sesudah pengujian database sementara.
+    for nama in ("BASE", "DB", "DEMO", "JEDA", "sekarang"):
+        monkeypatch.setattr(db, nama, getattr(db, nama))
     with TemporaryDirectory() as folder:
         db.BASE = Path(folder)
         db.DB = db.BASE / "uji.sqlite3"
@@ -102,5 +109,19 @@ def uji():
         print('LULUS: integrasi jadwal, validasi duplikasi, hubungan keluarga, tugas, dan upgrade skema V5.')
 
 
-if __name__ == '__main__':
-    uji()
+def test_simulasi_temani():
+    data = buat_simulasi(tanggal_mulai=date(2026, 12, 9), jumlah_hari=30, seed=42)
+    assert data == buat_simulasi(tanggal_mulai=date(2026, 12, 9), jumlah_hari=30, seed=42)
+    ringkasan = hitung_ringkasan_simulasi(data)
+    assert ringkasan['total_catatan'] == 180
+    assert sum(ringkasan['jumlah_status'].values()) == 180
+    assert abs(sum(hitung_persentase_status(ringkasan).values()) - 100) <= 0.03
+    with TemporaryDirectory() as folder:
+        riwayat = Path(folder) / 'riwayat.json'
+        laporan = Path(folder) / 'laporan.json'
+        assert baca_riwayat_simulasi(lokasi=riwayat) is None
+        simpan_simulasi(data, lokasi=riwayat)
+        assert baca_riwayat_simulasi(lokasi=riwayat) == data
+        simpan_laporan_simulasi(data, lokasi=laporan)
+        assert json.loads(laporan.read_text(encoding='utf-8'))['total_catatan'] == 180
+    print('LULUS: 180 catatan, seed konsisten, ringkasan, persentase dan ekspor terpisah.')

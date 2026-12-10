@@ -55,7 +55,7 @@ def notifikasi():
             "role": st.session_state.user_role, "events": events}
     # Jangan memasukkan teks pengguna sebagai HTML/JS mentah.
     payload = json.dumps(data).replace("<", "\\u003c").replace(">", "\\u003e").replace("&", "\\u0026")
-    js = Path(__file__).with_name("notifikasi_obat.js").read_text(encoding="utf-8")
+    js = (Path(__file__).parent / "assets" / "notifikasi_obat.js").read_text(encoding="utf-8")
     js = js.replace("__DATA_TEMANI__", payload)
     st.html(f'''<div id="temani-notifikasi-v5">
         <button type="button" data-izin style="padding:8px 14px;cursor:pointer">Aktifkan notifikasi dan suara</button>
